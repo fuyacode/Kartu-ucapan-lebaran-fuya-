@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日记 · Chinese Diary</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap');
+
+  :root {
+    --red: #C0392B;
+    --dark-red: #8B0000;
+    --light-red: #E74C3C;
+    --gold: #D4AF37;
+    --dark-gold: #A67C00;
+    --cream: #FDF6E3;
+    --paper: #FAF0DC;
+    --ink: #1a0a00;
+    --shadow: rgba(139,0,0,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Serif SC', serif;
+    background: var(--dark-red);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--ink);
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 50%, rgba(212,175,55,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(212,175,55,0.08) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.06'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  ruby { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+  ruby rt {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.45em;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    font-style: italic;
+  }
+  ruby rb, ruby > span { line-height: 1.4; }
+
+  #loginScreen {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    background: linear-gradient(135deg, #6B0000 0%, #C0392B 50%, #8B0000 100%);
+    animation: fadeIn 0.8s ease;
+  }
+
+  .login-box {
+    background: var(--paper);
+    border: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 50px 40px;
+    text-align: center;
+    width: 360px;
+    max-width: 90vw;
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,0,0,0.5), inset 0 0 30px rgba(212,175,55,0.05);
+  }
+
+  .login-box::before, .login-box::after {
+    content: '❧';
+    position: absolute;
+    font-size: 24px;
+    color: var(--gold);
+  }
+  .login-box::before { top: 12px; left: 16px; }
+  .login-box::after { bottom: 12px; right: 16px; transform: rotate(180deg); }
+
+  .login-dragon {
+    font-size: 64px;
+    margin-bottom: 8px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .login-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 2.4em;
+    color: var(--dark-red);
+    margin-bottom: 4px;
+    text-shadow: 1px 1px 0 var(--gold);
+  }
+
+  .login-subtitle {
+    font-size: 0.75em;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    margin-bottom: 30px;
+  }
+
+  .login-field { margin-bottom: 14px; text-align: left; }
+
+  .login-field label {
+    display: block;
+    font-size: 0.7em;
+    color: var(--dark-red);
+    margin-bottom: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  .login-field input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gold);
+    border-radius: 2px;
+    background: var(--cream);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1em;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .login-field input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.15);
+  }
+
+  .btn-login {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--dark-red), var(--red));
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    border-radius: 2px;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 1.2em;
+    cursor: pointer;
+    letter-spacing: 0.2em;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn-login:hover {
+    background: linear-gradient(135deg, var(--red), var(--light-red));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px var(--shadow);
+  }
+
+  .login-error { color: var(--red); font-size: 0.75em; margin-top: 10px; min-height: 18px; }
+
+  .login-deco {
+    margin-top: 24px;
+    display: flex; justify-content: center; gap: 12px;
+    font-size: 20px; color: var(--gold); opacity: 0.7;
+  }
+
+  #app { display: none; min-height: 100vh; position: relative; z-index: 1; }
+
+  .app-header {
+    background: linear-gradient(135deg, #6B0000, var(--dark-red));
+    border-bottom: 3px solid var(--gold);
+    padding: 16px 30px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .header-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 2em; color: var(--gold);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn-icon {
+    background: none; border: 1.5px solid var(--gold);
+    color: var(--gold); padding: 6px 12px; border-radius: 2px;
+    cursor: pointer; font-size: 0.85em; transition: all 0.2s;
+    font-family: 'Noto Serif SC', serif;
+  }
+  .btn-icon:hover { background: var(--gold); color: var(--dark-red); }
+
+  .app-body {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 74px);
+  }
+
+  .sidebar {
+    background: rgba(100,0,0,0.85);
+    border-right: 2px solid var(--gold);
+    padding: 20px 16px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  .sidebar-section {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 4px; padding: 14px;
+  }
+
+  .sidebar-label {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 1em; color: var(--gold);
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(212,175,55,0.3);
+    padding-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .mini-cal { width: 100%; }
+
+  .cal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--cream); font-size: 0.8em; margin-bottom: 10px;
+  }
+  .cal-header button {
+    background: none; border: none; color: var(--gold);
+    cursor: pointer; font-size: 1.1em; padding: 2px 6px; transition: transform 0.15s;
+  }
+  .cal-header button:hover { transform: scale(1.2); }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+
+  .cal-dow { text-align: center; font-size: 0.6em; color: rgba(212,175,55,0.7); padding: 2px; font-weight: 600; }
+
+  .cal-day {
+    text-align: center; font-size: 0.7em;
+    color: var(--cream); padding: 4px 2px;
+    cursor: pointer; border-radius: 2px; transition: background 0.15s; position: relative;
+  }
+  .cal-day:hover { background: rgba(212,175,55,0.2); }
+  .cal-day.today { color: var(--gold); font-weight: 700; }
+  .cal-day.has-entry::after {
+    content: '·'; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+    color: var(--gold); font-size: 1.4em; line-height: 0.5;
+  }
+  .cal-day.selected { background: var(--gold); color: var(--dark-red); border-radius: 50%; }
+  .cal-day.empty { cursor: default; }
+
+  .entry-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+  .entry-list::-webkit-scrollbar { width: 4px; }
+  .entry-list::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  .entry-item {
+    padding: 8px 10px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 2px; cursor: pointer; transition: all 0.15s;
+  }
+  .entry-item:hover { border-color: var(--gold); background: rgba(212,175,55,0.1); }
+  .entry-item.active { border-color: var(--gold); background: rgba(212,175,55,0.15); }
+  .entry-item-date { font-size: 0.65em; color: var(--gold); }
+  .entry-item-preview {
+    font-size: 0.7em; color: var(--cream);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px;
+  }
+  .entry-mood-badge { float: right; font-size: 1.1em; }
+
+  .search-box {
+    width: 100%; padding: 8px 10px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(212,175,55,0.3); border-radius: 2px;
+    color: var(--cream); font-family: 'Noto Serif SC', serif;
+    font-size: 0.8em; outline: none; transition: border-color 0.2s;
+  }
+  .search-box::placeholder { color: rgba(212,175,55,0.4); }
+  .search-box:focus { border-color: var(--gold); }
+
+  .main-content {
+    background: var(--paper); padding: 40px; position: relative;
+    background-image:
+      repeating-linear-gradient(transparent, transparent 31px, rgba(192,57,43,0.1) 31px, rgba(192,57,43,0.1) 32px),
+      url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c0392b' fill-opacity='0.03'%3E%3Cpath d='M100 10 Q130 50 100 90 Q70 50 100 10Z'/%3E%3Cpath d='M10 100 Q50 70 90 100 Q50 130 10 100Z'/%3E%3Cpath d='M110 100 Q150 70 190 100 Q150 130 110 100Z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .main-content::before {
+    content: '龍'; position: absolute; top: 20px; right: 20px;
+    font-family: 'Ma Shan Zheng', cursive; font-size: 80px;
+    color: rgba(192,57,43,0.06); user-select: none;
+  }
+
+  .entry-editor { max-width: 680px; margin: 0 auto; }
+
+  .editor-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 28px; padding-bottom: 20px;
+    border-bottom: 2px solid rgba(192,57,43,0.2);
+  }
+
+  .editor-date-display { flex: 1; }
+  .editor-date-cn { font-family: 'Ma Shan Zheng', cursive; font-size: 1.8em; color: var(--dark-red); line-height: 1.2; }
+  .editor-date-py { font-size: 0.7em; color: rgba(139,0,0,0.5); letter-spacing: 0.08em; font-style: italic; }
+
+  .mood-selector { display: flex; gap: 6px; }
+  .mood-btn {
+    font-size: 1.6em; background: none; border: 2px solid transparent;
+    border-radius: 50%; cursor: pointer; padding: 4px; transition: all 0.15s; line-height: 1;
+  }
+  .mood-btn:hover { transform: scale(1.2); border-color: var(--gold); }
+  .mood-btn.selected { border-color: var(--red); background: rgba(192,57,43,0.1); }
+
+  .editor-title-input {
+    width: 100%; padding: 10px 0; border: none;
+    border-bottom: 2px solid rgba(192,57,43,0.3);
+    background: transparent; font-family: 'Ma Shan Zheng', cursive;
+    font-size: 1.8em; color: var(--dark-red); outline: none; margin-bottom: 20px; transition: border-color 0.2s;
+  }
+  .editor-title-input::placeholder { color: rgba(139,0,0,0.3); }
+  .editor-title-input:focus { border-bottom-color: var(--red); }
+
+  .editor-textarea {
+    width: 100%; min-height: 320px; padding: 0; border: none;
+    background: transparent; font-family: 'Noto Serif SC', serif;
+    font-size: 1em; line-height: 2; color: var(--ink); outline: none; resize: none;
+  }
+  .editor-textarea::placeholder { color: rgba(26,10,0,0.3); }
+
+  .editor-actions {
+    display: flex; gap: 12px; margin-top: 24px; padding-top: 20px;
+    border-top: 1px solid rgba(192,57,43,0.2);
+    justify-content: flex-end; align-items: center;
+  }
+
+  .btn-save {
+    padding: 10px 28px;
+    background: linear-gradient(135deg, var(--dark-red), var(--red));
+    color: var(--gold); border: 2px solid var(--gold); border-radius: 2px;
+    font-family: 'Ma Shan Zheng', cursive; font-size: 1.1em; cursor: pointer;
+    letter-spacing: 0.15em; transition: all 0.2s;
+  }
+  .btn-save:hover { transform: translateY(-2px); box-shadow: 0 4px 15px var(--shadow); }
+
+  .btn-new {
+    padding: 10px 20px; background: transparent; color: var(--red);
+    border: 2px solid var(--red); border-radius: 2px;
+    font-family: 'Ma Shan Zheng', cursive; font-size: 1.1em;
+    cursor: pointer; letter-spacing: 0.15em; transition: all 0.2s;
+  }
+  .btn-new:hover { background: rgba(192,57,43,0.1); }
+
+  .btn-delete {
+    padding: 10px 16px; background: transparent; color: rgba(139,0,0,0.5);
+    border: 1px solid rgba(139,0,0,0.3); border-radius: 2px;
+    font-family: 'Noto Serif SC', serif; font-size: 0.85em; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-delete:hover { color: var(--red); border-color: var(--red); }
+
+  .save-indicator { font-size: 0.75em; color: rgba(139,0,0,0.5); font-style: italic; }
+
+  .welcome-view { text-align: center; padding: 60px 20px; }
+  .welcome-char {
+    font-family: 'Zhi Mang Xing', cursive; font-size: 8em;
+    color: rgba(192,57,43,0.12); line-height: 1; margin-bottom: 20px;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  .welcome-msg { font-family: 'Ma Shan Zheng', cursive; font-size: 1.4em; color: rgba(139,0,0,0.6); margin-bottom: 10px; }
+  .welcome-py { font-size: 0.8em; color: rgba(139,0,0,0.35); font-style: italic; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 500; display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--paper); border: 2px solid var(--gold);
+    border-radius: 4px; padding: 36px 32px; width: 340px; position: relative;
+  }
+  .modal-title { font-family: 'Ma Shan Zheng', cursive; font-size: 1.5em; color: var(--dark-red); margin-bottom: 20px; text-align: center; }
+  .modal-field { margin-bottom: 14px; }
+  .modal-field label { font-size: 0.75em; color: var(--dark-red); display: block; margin-bottom: 4px; }
+  .modal-field input {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--gold); border-radius: 2px;
+    background: var(--cream); font-family: 'Noto Serif SC', serif; font-size: 0.9em; outline: none;
+  }
+  .modal-field input:focus { border-color: var(--red); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-actions button { flex: 1; padding: 10px; font-family: 'Ma Shan Zheng', cursive; font-size: 1em; cursor: pointer; border-radius: 2px; transition: all 0.2s; }
+  .btn-confirm { background: var(--dark-red); color: var(--gold); border: 2px solid var(--gold); }
+  .btn-cancel { background: transparent; color: var(--dark-red); border: 2px solid var(--dark-red); }
+  .modal-msg { font-size: 0.75em; color: var(--red); text-align: center; margin-top: 8px; min-height: 18px; }
+
+  .lantern { display: inline-block; animation: swing 2s ease-in-out infinite; font-size: 1.2em; }
+  .lantern:nth-child(2) { animation-delay: 0.5s; }
+
+  .stat-row { display: flex; justify-content: space-between; font-size: 0.72em; color: var(--cream); padding: 4px 0; border-bottom: 1px solid rgba(212,175,55,0.1); }
+  .stat-label { color: rgba(212,175,55,0.7); }
+  .stat-value { color: var(--gold); font-weight: 600; }
+
+  .cn-date-block { text-align: center; padding: 8px 0; }
+  .cn-date-hanzi { font-family: 'Ma Shan Zheng', cursive; font-size: 1.4em; color: var(--gold); letter-spacing: 0.05em; }
+  .cn-date-py { font-size: 0.6em; color: rgba(212,175,55,0.6); font-style: italic; margin-top: 2px; }
+
+  .pinyin-showcase { padding: 12px; background: rgba(0,0,0,0.2); border-radius: 3px; margin-top: 10px; }
+  .pinyin-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .py-char { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .py-char .py-top { font-size: 0.55em; color: rgba(212,175,55,0.8); font-style: italic; line-height: 1.4; }
+  .py-char .py-bottom { font-family: 'Ma Shan Zheng', cursive; font-size: 1.3em; color: var(--gold); line-height: 1.2; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pulse { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.2; } }
+  @keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+  .fade-in { animation: fadeIn 0.5s ease; }
+  .slide-up { animation: slideUp 0.4s ease; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    .app-body { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main-content { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-dragon">🐉</div>
+    <div class="login-title">日记</div>
+    <div class="login-subtitle">RÌJÌ · CHINESE DIARY</div>
+    <div class="login-field">
+      <label><ruby><rb>用户名</rb><rt>yònghùmíng</rt></ruby> · Username</label>
+      <input type="text" id="loginUser" placeholder="输入用户名..." autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label><ruby><rb>密码</rb><rt>mìmǎ</rt></ruby> · Password</label>
+      <input type="password" id="loginPass" placeholder="输入密码..." autocomplete="off">
+    </div>
+    <button class="btn-login" onclick="doLogin()">
+      <ruby><rb>进入</rb><rt>jìnrù</rt></ruby> · ENTER
+    </button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-deco">
+      <span class="lantern">🏮</span>
+      <span>✦</span>
+      <span class="lantern">🏮</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-title">
+      <span>🏮</span>
+      <ruby><rb>日记</rb><rt>rìjì</rt></ruby>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="openNewEntry()">＋ <ruby><rb>新建</rb><rt>xīnjiàn</rt></ruby></button>
+      <button class="btn-icon" onclick="openChangePass()">🔑 <ruby><rb>改密</rb><rt>gǎimì</rt></ruby></button>
+      <button class="btn-icon" onclick="doLogout()">↩ <ruby><rb>退出</rb><rt>tuìchū</rt></ruby></button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">📅 <ruby><rb>今天</rb><rt>jīntiān</rt></ruby></div>
+        <div class="cn-date-block">
+          <div class="cn-date-hanzi" id="todayHanzi"></div>
+          <div class="cn-date-py" id="todayPy"></div>
+        </div>
+        <div class="pinyin-showcase">
+          <div class="pinyin-row" id="todayPinyinRow"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">🗓 <ruby><rb>日历</rb><rt>rìlì</rt></ruby></div>
+        <div class="mini-cal">
+          <div class="cal-header">
+            <button onclick="calPrev()">‹</button>
+            <span id="calTitle"></span>
+            <button onclick="calNext()">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">🔍 <ruby><rb>搜索</rb><rt>sōusuǒ</rt></ruby></div>
+        <input class="search-box" type="text" placeholder="搜索日记…" id="searchInput" oninput="filterEntries()">
+      </div>
+
+      <div class="sidebar-section" style="flex:1">
+        <div class="sidebar-label">📖 <ruby><rb>日记</rb><rt>rìjì</rt></ruby></div>
+        <div class="entry-list" id="entryList"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">📊 <ruby><rb>统计</rb><rt>tǒngjì</rt></ruby></div>
+        <div id="statsBlock"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="entry-editor" id="editorWrap">
+        <div class="welcome-view" id="welcomeView">
+          <div class="welcome-char">福</div>
+          <div class="welcome-msg">
+            <ruby><rb>欢迎来到你的日记</rb><rt>huānyíng lái dào nǐ de rìjì</rt></ruby>
+          </div>
+          <div class="welcome-py">Huānyíng lái dào nǐ de rìjì</div>
+          <p style="font-size:0.85em; color:rgba(139,0,0,0.4); margin-top:16px;">
+            点击 <strong>新建</strong> 开始写作 · Click <strong>+ 新建</strong> to begin writing
+          </p>
+        </div>
+
+        <div id="editorForm" style="display:none;">
+          <div class="editor-header">
+            <div class="editor-date-display">
+              <div class="editor-date-cn" id="editorDateCn"></div>
+              <div class="editor-date-py" id="editorDatePy"></div>
+            </div>
+            <div class="mood-selector">
+              <span style="font-size:0.7em; color:rgba(139,0,0,0.5); align-self:center; margin-right:4px;">
+                <ruby><rb>心情</rb><rt>xīnqíng</rt></ruby>
+              </span>
+              <button class="mood-btn" data-mood="😄" onclick="selectMood(this)" title="快乐">😄</button>
+              <button class="mood-btn" data-mood="😌" onclick="selectMood(this)" title="平静">😌</button>
+              <button class="mood-btn" data-mood="😢" onclick="selectMood(this)" title="悲伤">😢</button>
+              <button class="mood-btn" data-mood="😤" onclick="selectMood(this)" title="生气">😤</button>
+              <button class="mood-btn" data-mood="🥰" onclick="selectMood(this)" title="爱">🥰</button>
+            </div>
+          </div>
+
+          <input class="editor-title-input" type="text" id="entryTitle"
+            placeholder="标题… (Biāotí · Title)">
+
+          <textarea class="editor-textarea" id="entryBody"
+            placeholder="今天… (jīntiān · today...)"></textarea>
+
+          <div class="editor-actions">
+            <span class="save-indicator" id="saveIndicator"></span>
+            <button class="btn-delete" id="deleteBtn" onclick="deleteEntry()" style="display:none;">
+              🗑 <ruby><rb>删除</rb><rt>shānchú</rt></ruby>
+            </button>
+            <button class="btn-new" onclick="openNewEntry()">
+              <ruby><rb>新建</rb><rt>xīnjiàn</rt></ruby>
+            </button>
+            <button class="btn-save" onclick="saveEntry()">
+              <ruby><rb>保存</rb><rt>bǎocún</rt></ruby> 保存
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL GANTI PASSWORD -->
+<div class="modal-overlay" id="changePassModal">
+  <div class="modal-box">
+    <div class="modal-title">🔑 <ruby><rb>修改密码</rb><rt>xiūgǎi mìmǎ</rt></ruby></div>
+    <div class="modal-field">
+      <label><ruby><rb>当前密码</rb><rt>dāngqián mìmǎ</rt></ruby> · Current Password</label>
+      <input type="password" id="cpCurrent" placeholder="当前密码...">
+    </div>
+    <div class="modal-field">
+      <label><ruby><rb>新密码</rb><rt>xīn mìmǎ</rt></ruby> · New Password</label>
+      <input type="password" id="cpNew" placeholder="新密码...">
+    </div>
+    <div class="modal-field">
+      <label><ruby><rb>确认</rb><rt>quèrèn</rt></ruby> · Confirm</label>
+      <input type="password" id="cpConfirm" placeholder="确认密码...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeChangePass()">取消</button>
+      <button class="btn-confirm" onclick="doChangePass()">确认</button>
+    </div>
+    <div class="modal-msg" id="cpMsg"></div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_USER = 'xia fuya';
+const DEFAULT_PASS = '0504';
+
+let state = {
+  user: localStorage.getItem('diary_user') || DEFAULT_USER,
+  pass: localStorage.getItem('diary_pass') || DEFAULT_PASS,
+  entries: JSON.parse(localStorage.getItem('diary_entries') || '[]'),
+  loggedIn: false,
+  currentId: null,
+  currentMood: '😌',
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+};
+
+// ===== CHINESE DATE HELPERS =====
+const CN_NUMS = ['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五','二十六','二十七','二十八','二十九','三十','三十一'];
+const CN_MONTHS = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const PY_MONTHS = ['Yīyuè','Èryuè','Sānyuè','Sìyuè','Wǔyuè','Liùyuè','Qīyuè','Bāyuè','Jiǔyuè','Shíyuè','Shíyīyuè','Shíèryuè'];
+const CN_WEEKDAYS = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+const PY_WEEKDAYS = ['Xīngqīrì','Xīngqīyī','Xīngqīèr','Xīngqīsān','Xīngqīsì','Xīngqīwǔ','Xīngqīliù'];
+
+function yearToCn(y) {
+  const digits = ['〇','一','二','三','四','五','六','七','八','九'];
+  return String(y).split('').map(d => digits[+d]).join('');
+}
+
+function yearToPy(y) {
+  const map = {'0':'líng','1':'yī','2':'èr','3':'sān','4':'sì','5':'wǔ','6':'liù','7':'qī','8':'bā','9':'jiǔ'};
+  return String(y).split('').map(d => map[d]).join(' ');
+}
+
+function dateToCn(date) {
+  const y = date.getFullYear(), m = date.getMonth(), d = date.getDate(), w = date.getDay();
+  return `${yearToCn(y)}年 ${CN_MONTHS[m]} ${CN_NUMS[d]}日 ${CN_WEEKDAYS[w]}`;
+}
+
+function dateToPy(date) {
+  const y = date.getFullYear(), m = date.getMonth(), d = date.getDate(), w = date.getDay();
+  return `${yearToPy(y)} nián · ${PY_MONTHS[m]} · ${d}rì · ${PY_WEEKDAYS[w]}`;
+}
+
+function pinyinChars(date) {
+  return [
+    {py: yearToPy(date.getFullYear()), hz: yearToCn(date.getFullYear())+'年'},
+    {py: PY_MONTHS[date.getMonth()], hz: CN_MONTHS[date.getMonth()]},
+    {py: String(date.getDate())+'rì', hz: CN_NUMS[date.getDate()]+'日'},
+  ];
+}
+
+// ===== LOGIN =====
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === state.user && p === state.pass) {
+    state.loggedIn = true;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    initApp();
+  } else {
+    document.getElementById('loginError').textContent = '❌ 用户名或密码错误 · Wrong username or password';
+    document.getElementById('loginPass').value = '';
+  }
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginPass').focus(); });
+
+function doLogout() {
+  state.loggedIn = false;
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+// ===== INIT =====
+function initApp() {
+  renderTodayDate();
+  renderCalendar();
+  renderEntryList();
+  renderStats();
+  showWelcome();
+}
+
+function renderTodayDate() {
+  const now = new Date();
+  document.getElementById('todayHanzi').textContent = dateToCn(now);
+  document.getElementById('todayPy').textContent = dateToPy(now);
+  const row = document.getElementById('todayPinyinRow');
+  row.innerHTML = '';
+  pinyinChars(now).forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'py-char';
+    div.innerHTML = `<span class="py-top">${item.py}</span><span class="py-bottom">${item.hz}</span>`;
+    row.appendChild(div);
+  });
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  const y = state.calYear, m = state.calMonth;
+  document.getElementById('calTitle').innerHTML = `<span style="color:var(--gold)">${yearToCn(y)}年 ${CN_MONTHS[m]}</span>`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  ['日','一','二','三','四','五','六'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d; grid.appendChild(el);
+  });
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const today = new Date();
+  const entryDates = new Set(state.entries.map(e => e.date));
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = document.createElement('div'); el.className = 'cal-day'; el.textContent = d;
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    if (today.getFullYear()===y && today.getMonth()===m && today.getDate()===d) el.classList.add('today');
+    if (entryDates.has(dateStr)) el.classList.add('has-entry');
+    if (state.currentId) {
+      const cur = state.entries.find(e=>e.id===state.currentId);
+      if (cur && cur.date === dateStr) el.classList.add('selected');
+    }
+    el.onclick = () => loadEntryByDate(dateStr);
+    grid.appendChild(el);
+  }
+}
+
+function calPrev() { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); }
+function calNext() { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); }
+
+// ===== ENTRIES =====
+function saveToStorage() {
+  localStorage.setItem('diary_entries', JSON.stringify(state.entries));
+  localStorage.setItem('diary_user', state.user);
+  localStorage.setItem('diary_pass', state.pass);
+}
+
+function getToday() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+
+function openNewEntry() {
+  state.currentId = null; state.currentMood = '😌';
+  document.getElementById('entryTitle').value = '';
+  document.getElementById('entryBody').value = '';
+  document.getElementById('saveIndicator').textContent = '';
+  document.getElementById('deleteBtn').style.display = 'none';
+  updateMoodUI();
+  const now = new Date();
+  document.getElementById('editorDateCn').textContent = dateToCn(now);
+  document.getElementById('editorDatePy').textContent = dateToPy(now);
+  document.getElementById('editorForm').dataset.date = getToday();
+  showEditor(); renderCalendar();
+}
+
+function loadEntryByDate(dateStr) {
+  const entry = state.entries.find(e => e.date === dateStr);
+  if (entry) { loadEntry(entry); return; }
+  state.currentId = null; state.currentMood = '😌';
+  document.getElementById('entryTitle').value = '';
+  document.getElementById('entryBody').value = '';
+  document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('saveIndicator').textContent = '';
+  updateMoodUI();
+  const d = new Date(dateStr + 'T00:00:00');
+  document.getElementById('editorDateCn').textContent = dateToCn(d);
+  document.getElementById('editorDatePy').textContent = dateToPy(d);
+  document.getElementById('editorForm').dataset.date = dateStr;
+  showEditor();
+}
+
+function loadEntry(entry) {
+  state.currentId = entry.id; state.currentMood = entry.mood || '😌';
+  document.getElementById('entryTitle').value = entry.title || '';
+  document.getElementById('entryBody').value = entry.body || '';
+  document.getElementById('deleteBtn').style.display = 'inline-block';
+  document.getElementById('saveIndicator').textContent = `上次保存: ${entry.updatedAt || entry.date}`;
+  updateMoodUI();
+  const d = new Date(entry.date + 'T00:00:00');
+  document.getElementById('editorDateCn').textContent = dateToCn(d);
+  document.getElementById('editorDatePy').textContent = dateToPy(d);
+  document.getElementById('editorForm').dataset.date = entry.date;
+  showEditor(); renderCalendar();
+}
+
+function saveEntry() {
+  const title = document.getElementById('entryTitle').value.trim();
+  const body = document.getElementById('entryBody').value.trim();
+  if (!title && !body) { document.getElementById('saveIndicator').textContent = '⚠ 请先写点什么…'; return; }
+  const dateStr = document.getElementById('editorForm').dataset.date || getToday();
+  const now = new Date().toLocaleString('zh-CN', {hour12: false});
+  if (state.currentId) {
+    const idx = state.entries.findIndex(e => e.id === state.currentId);
+    if (idx !== -1) {
+      state.entries[idx].title = title; state.entries[idx].body = body;
+      state.entries[idx].mood = state.currentMood; state.entries[idx].updatedAt = now;
+    }
+  } else {
+    const entry = { id: Date.now().toString(), date: dateStr, title, body, mood: state.currentMood, createdAt: now, updatedAt: now };
+    state.entries.unshift(entry); state.currentId = entry.id;
+    document.getElementById('deleteBtn').style.display = 'inline-block';
+  }
+  saveToStorage();
+  document.getElementById('saveIndicator').textContent = `✅ 已保存 · ${now}`;
+  renderEntryList(); renderCalendar(); renderStats();
+  document.querySelector('.btn-save').textContent = '✓ 保存了！';
+  setTimeout(() => { document.querySelector('.btn-save').innerHTML = '<ruby><rb>保存</rb><rt>bǎocún</rt></ruby> 保存'; }, 1500);
+}
+
+function deleteEntry() {
+  if (!state.currentId) return;
+  if (!confirm('确定删除? · Delete this entry?')) return;
+  state.entries = state.entries.filter(e => e.id !== state.currentId);
+  state.currentId = null; saveToStorage(); renderEntryList(); renderCalendar(); renderStats(); showWelcome();
+}
+
+function selectMood(btn) { state.currentMood = btn.dataset.mood; updateMoodUI(); }
+
+function updateMoodUI() {
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.mood === state.currentMood);
+  });
+}
+
+function filterEntries() { renderEntryList(document.getElementById('searchInput').value.toLowerCase()); }
+
+function renderEntryList(filter = '') {
+  const list = document.getElementById('entryList'); list.innerHTML = '';
+  const entries = state.entries.filter(e =>
+    !filter || e.title?.toLowerCase().includes(filter) || e.body?.toLowerCase().includes(filter) || e.date.includes(filter)
+  );
+  if (entries.length === 0) {
+    list.innerHTML = '<div style="color:rgba(212,175,55,0.4); font-size:0.75em; text-align:center; padding:12px;">暂无日记…</div>';
+    return;
+  }
+  entries.forEach(entry => {
+    const item = document.createElement('div');
+    item.className = 'entry-item' + (entry.id === state.currentId ? ' active' : '');
+    item.innerHTML = `<span class="entry-mood-badge">${entry.mood || '😌'}</span><div class="entry-item-date">${entry.date}</div><div class="entry-item-preview">${entry.title || entry.body || '（无标题）'}</div>`;
+    item.onclick = () => loadEntry(entry); list.appendChild(item);
+  });
+}
+
+function renderStats() {
+  const total = state.entries.length;
+  const moodCount = {};
+  state.entries.forEach(e => { const m = e.mood||'😌'; moodCount[m]=(moodCount[m]||0)+1; });
+  const topMood = Object.entries(moodCount).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('statsBlock').innerHTML = `
+    <div class="stat-row"><span class="stat-label"><ruby><rb>总篇数</rb><rt>zǒng piān shù</rt></ruby></span><span class="stat-value">${total}</span></div>
+    <div class="stat-row"><span class="stat-label"><ruby><rb>常见心情</rb><rt>cháng jiàn</rt></ruby></span><span class="stat-value">${topMood?topMood[0]:'—'}</span></div>
+    <div class="stat-row"><span class="stat-label"><ruby><rb>本月</rb><rt>běnyuè</rt></ruby></span><span class="stat-value">${state.entries.filter(e=>e.date.startsWith(new Date().toISOString().slice(0,7))).length}</span></div>
+  `;
+}
+
+function showWelcome() { document.getElementById('welcomeView').style.display='block'; document.getElementById('editorForm').style.display='none'; }
+function showEditor() {
+  document.getElementById('welcomeView').style.display='none';
+  document.getElementById('editorForm').style.display='block';
+  document.getElementById('editorForm').classList.add('slide-up');
+  setTimeout(()=>document.getElementById('editorForm').classList.remove('slide-up'), 500);
+}
+
+// ===== CHANGE PASSWORD =====
+function openChangePass() {
+  document.getElementById('changePassModal').classList.add('show');
+  ['cpCurrent','cpNew','cpConfirm'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cpMsg').textContent='';
+}
+function closeChangePass() { document.getElementById('changePassModal').classList.remove('show'); }
+function doChangePass() {
+  const cur=document.getElementById('cpCurrent').value, nw=document.getElementById('cpNew').value, cf=document.getElementById('cpConfirm').value;
+  const msg=document.getElementById('cpMsg');
+  if(cur!==state.pass){msg.textContent='❌ 当前密码错误';return;}
+  if(nw.length<3){msg.textContent='⚠ 新密码至少3位';return;}
+  if(nw!==cf){msg.textContent='❌ 两次密码不一致';return;}
+  state.pass=nw; localStorage.setItem('diary_pass',nw);
+  msg.style.color='green'; msg.textContent='✅ 密码已修改！';
+  setTimeout(closeChangePass,1500);
+}
+document.getElementById('changePassModal').addEventListener('click',function(e){if(e.target===this)closeChangePass();});
+
+let autoSaveTimer;
+['entryTitle','entryBody'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{
+    clearTimeout(autoSaveTimer);
+    document.getElementById('saveIndicator').textContent='✏ 正在输入… Zài shūrù…';
+  });
+});
+</script>
+</body>
+</html>
